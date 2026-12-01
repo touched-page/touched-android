@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">touched.page</string>
+    <string name="share_intent_label">收录到 touched.page</string>
+    <string name="server_dialog_title">切换节点地址</string>
+    <string name="server_dialog_hint">https://touched.page 或自建节点地址</string>
+    <string name="server_dialog_save">保存</string>
+    <string name="server_dialog_reset">恢复默认</string>
+    <string name="server_dialog_cancel">取消</string>
+    <string name="server_dialog_invalid">请输入有效的 HTTPS 节点地址</string>
+    <string name="load_error_message">无法连接到当前节点，请检查网络或切换节点地址。</string>
+    <string name="load_error_retry">重试</string>
+    <string name="load_error_switch">切换节点</string>
+</resources>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">touched.page</string>
+    <string name="share_intent_label">touched.page에 기록</string>
+    <string name="server_dialog_title">노드 주소 전환</string>
+    <string name="server_dialog_hint">https://touched.page 또는 셀프 호스트 주소</string>
+    <string name="server_dialog_save">저장</string>
+    <string name="server_dialog_reset">기본값 복원</string>
+    <string name="server_dialog_cancel">취소</string>
+    <string name="server_dialog_invalid">유효한 HTTPS 노드 주소를 입력하세요</string>
+    <string name="load_error_message">현재 노드에 연결할 수 없습니다. 네트워크 또는 노드 주소를 확인하세요.</string>
+    <string name="load_error_retry">다시 시도</string>
+    <string name="load_error_switch">노드 전환</string>
+</resources>

@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="512"
+    android:viewportHeight="512">
+
+    <group
+        android:scaleX="0.7067"
+        android:scaleY="0.7067"
+        android:translateX="256"
+        android:translateY="256">
+
+        <group
+            android:translateX="-244"
+            android:translateY="-257">
+
+            <!-- Soft warm vermilion bloom halo under the seal dot -->
+            <path
+                android:fillColor="#22FF6752"
+                android:pathData="M 370 278 A 70 70 0 1 0 370 418 A 70 70 0 1 0 370 278 Z" />
+
+            <!-- Hand-crafted organic bouncy lowercase 't' -->
+            <group
+                android:pivotX="222"
+                android:pivotY="256"
+                android:rotation="-3.5"
+                android:translateX="-26"
+                android:translateY="4">
+                <path android:pathData="M 178 128 C 179 107 194 94 212 95 C 230 96 242 110 241 130 C 239 154 238 166 238 176 C 238 180 241 182 246 181 C 261 178 275 175 288 172 C 305 168 318 179 320 194 C 322 210 311 222 295 225 C 279 228 262 231 245 233 C 239 234 237 237 237 243 C 237 268 239 290 243 306 C 248 327 258 338 273 337 C 280 336 286 333 291 329 C 301 320 316 323 322 335 C 328 346 325 361 313 370 C 297 383 279 390 257 390 C 211 390 183 359 178 307 C 176 287 175 264 175 244 C 175 239 172 236 166 237 C 153 238 141 239 130 240 C 113 241 101 230 101 214 C 101 198 112 187 129 186 C 142 185 155 184 168 183 C 174 182 176 180 176 174 C 176 160 177 144 178 128 Z">
+                    <aapt:attr name="android:fillColor">
+                        <gradient
+                            android:endX="282"
+                            android:endY="372"
+                            android:startX="141"
+                            android:startY="119"
+                            android:type="linear">
+                            <item android:color="#FF2F3F60" android:offset="0.0" />
+                            <item android:color="#FF24314C" android:offset="0.52" />
+                            <item android:color="#FF1B253B" android:offset="1.0" />
+                        </gradient>
+                    </aapt:attr>
+                </path>
+            </group>
+
+            <!-- Organic matte vermilion-coral seal dot -->
+            <group
+                android:translateX="370"
+                android:translateY="348">
+                <path android:pathData="M 1 -35.5 C 21.5 -36 36.5 -20 36 1 C 35.5 21.5 20 36.5 -1 36 C -21.5 35.5 -36.5 20 -36 -1 C -35.5 -21.5 -19.5 -35 1 -35.5 Z">
+                    <aapt:attr name="android:fillColor">
+                        <gradient
+                            android:endX="24"
+                            android:endY="27"
+                            android:startX="-23"
+                            android:startY="-27"
+                            android:type="linear">
+                            <item android:color="#FFFF7863" android:offset="0.0" />
+                            <item android:color="#FFF75B47" android:offset="0.54" />
+                            <item android:color="#FFE04332" android:offset="1.0" />
+                        </gradient>
+                    </aapt:attr>
+                </path>
+            </group>
+
+        </group>
+    </group>
+</vector>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">touched.page</string>
+    <string name="share_intent_label">Save to touched.page</string>
+    <string name="server_dialog_title">Switch Node URL</string>
+    <string name="server_dialog_hint">https://touched.page or self-hosted node URL</string>
+    <string name="server_dialog_save">Save</string>
+    <string name="server_dialog_reset">Reset Default</string>
+    <string name="server_dialog_cancel">Cancel</string>
+    <string name="server_dialog_invalid">Enter a valid HTTPS node URL</string>
+    <string name="load_error_message">Unable to connect to the current node. Check your network or switch node URL.</string>
+    <string name="load_error_retry">Retry</string>
+    <string name="load_error_switch">Switch Node</string>
+</resources>
