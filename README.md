@@ -1,36 +1,83 @@
+<div align="center">
+
 # touched-android
 
-`touched.page` 与自建 [`touched-node`](https://github.com/touched-page/touched-node) 的开源轻量级 Android WebView 薄壳客户端（MIT 协议）。提供系统级分享收录、客户端直连网页元数据抓取（零跨域代理）与多节点一键切换。
+**Lightweight Android WebView thin-shell with native `ACTION_SEND` share-to-capture, zero-CORS on-device metadata bridge, and self-hosted `touched-node` switching.**
 
-Thin Android WebView shell for `touched.page` and self-hosted `touched-node` instances, with Android system share capture, client-side metadata bridge, and server switcher.
+[![Build Android APK](https://github.com/touched-page/touched-android/actions/workflows/android-apk.yml/badge.svg)](https://github.com/touched-page/touched-android/actions/workflows/android-apk.yml) [![Preview APK](https://img.shields.io/badge/APK-v0.1.0--preview.1-059669?logo=android&logoColor=white)](https://github.com/touched-page/touched-android/releases/download/v0.1.0-preview.1/touched-android-v0.1.0-preview.1.apk) [![License: MIT](https://img.shields.io/badge/license-MIT-3B82F6)](./LICENSE) [![Docs](https://img.shields.io/badge/docs-touched--page.github.io-0F172A)](https://touched-page.github.io/guide/android)
+
+English | [简体中文](./README.zh-CN.md) | [Full Documentation](https://touched-page.github.io/guide/android)
+
+</div>
+
+## Direct APK Download
+
+- **Latest Preview APK (`v0.1.0-preview.1`)**: **[Download touched-android-v0.1.0-preview.1.apk](https://github.com/touched-page/touched-android/releases/download/v0.1.0-preview.1/touched-android-v0.1.0-preview.1.apk)**
+- **Release Notes & SHA-256**: [https://github.com/touched-page/touched-android/releases/tag/v0.1.0-preview.1](https://github.com/touched-page/touched-android/releases/tag/v0.1.0-preview.1)
+- **Requirements**: Android 8.0+ (`minSdk = 26`, `compileSdk = 35`) · Requests only `android.permission.INTERNET`.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://touched-page.github.io/screenshots/mobile-feed-dark.png" />
+  <source media="(prefers-color-scheme: light)" srcset="https://touched-page.github.io/screenshots/mobile-feed-light.png" />
+  <img alt="touched.page mobile library with 1-row toolbar and glass filter popover" src="https://touched-page.github.io/screenshots/mobile-feed-light.png" width="340" />
+</picture>
 
 ---
 
-## 直接下载预览版 APK / Direct APK Download
+## Why a Thin-Shell Instead of a Heavy Native Clone
 
-前往本仓库的 **[Releases](https://github.com/touched-page/touched-android/releases)** 页面可直接点击下载 `.apk` 安装包（无需登录 GitHub 或解压）。
+Reading novels, watching anime, and browsing game catalogs on phones happens inside native apps where desktop browser extensions do not exist. `touched-android` wraps the responsive web experience cleanly while adding the two native capabilities mobile browsers lack:
 
----
+1. **System Share Capture (`ShareUrlExtractor.kt`)**: Tap **Share -> touched.page** inside Qidian, Douban, Bilibili, WeRead, Steam, or any mobile browser to strip promotional text, extract the canonical URL, and open `/share` ready to rate and file.
+2. **Zero-CORS On-Device Metadata Bridge (`NativeBridge.kt`, `NativeBridgeUrlGuard.kt`)**: Injects `window.TouchedNative` strictly into your configured node origin. `fetchPageHtml` enforces public-IP DNS/SSRF validation (blocking loopback, RFC1918 private, link-local, CGNAT, ULA, and IPv4-mapped private addresses), max `5` redirects, and a `256 KB` cap—returning only `<title>`, `<meta>`, `<link rel="canonical">`, and JSON-LD.
+3. **First-Class Self-Hosted Node Switching (`ServerSwitcherDialog.kt`)**: Defaults to `https://touched.page`, and switches cleanly to any self-hosted [`touched-node`](https://github.com/touched-page/touched-node) `https://` origin from the account dropdown or offline screen.
 
-## 架构说明 / Architecture
+## Architecture
 
-1. **WebView 薄壳（`MainActivity.kt`）**：仅申请 `android.permission.INTERNET`，Release 构建禁用明文 HTTP，持久化 Cookie 登录会话；OAuth 登录保留在 WebView 内完成，外部作品链接通过 Chrome Custom Tabs 打开；支持亮/暗状态栏同步与下拉刷新。
-2. **零跨域元数据桥接（`NativeBridge.kt`, `NativeBridgeUrlGuard.kt`）**：仅向当前受信任节点同源页面注入 `window.TouchedNative`，严格拦截私网 / 回环 / 链路本地地址，最多跟随 5 次重定向，响应限制 256 KB 以内，仅提取 `<title>`、`<meta>`、`<link rel="canonical">` 与 JSON-LD。
-3. **系统分享收录（`ShareUrlExtractor.kt`）**：注册 `ACTION_SEND` (`text/plain`)，从豆瓣、哔哩哔哩、起点、微信读书、Steam 等应用分享文本中清洗出作品链接与标题，跳转到当前节点的 `/share` 完成记录。
-4. **节点切换（`ServerSwitcherDialog.kt`）**：默认连接 `https://touched.page`，支持通过 `window.TouchedNative.openServerSwitcher()` 或离线提示页切换到任意自建 `touched-node` 域名。
+```mermaid
+flowchart LR
+  Apps["Qidian / Douban / Bilibili / WeRead / Steam"] -- "Android ACTION_SEND" --> Extract["ShareUrlExtractor.kt"]
+  Extract --> WebView["MainActivity WebView (/share)"]
+  WebView <--> Bridge["window.TouchedNative (Zero-CORS + SSRF Guard)"]
+  Bridge -- "Direct HTTPS Fetch (<=256KB)" --> TargetSite["Original Work Webpage"]
+  WebView --> Server["touched.page Cloud or Custom touched-node"]
+```
 
----
+## `window.TouchedNative` Bridge Contract
 
-## 本地构建 / Building Locally
+| Member | Behavior |
+| --- | --- |
+| `isNativeShell` | Always `true` inside the Android shell |
+| `platform` | `"android"` |
+| `fetchPageMetadata(url)` | High-level metadata extraction helper |
+| `fetchPageHtml(reqId, url)` | On-device HTTPS head/JSON-LD extraction (zero server egress, SSRF-guarded) |
+| `setStatusBarTheme(theme)` | Syncs system status bar contrast with `"light"` or `"dark"` theme |
+| `openServerSwitcher()` | Opens the native node origin switcher dialog |
 
-环境要求：JDK 17、Android SDK Platform 35（`compileSdk = 35`, `minSdk = 26`）、Gradle 8.10.2。
+## Switching to Your Self-Hosted `touched-node`
+
+1. Open the top-right account menu inside the app and tap **Switch Server** (or tap **Switch Node** on the connection fallback view).
+2. Enter your self-hosted `touched-node` `https://` domain (e.g. `https://library.example.com`).
+3. Release builds enforce HTTPS; Debug builds also allow `localhost`, `127.0.0.1`, and `10.0.2.2`.
+
+## Local Development (JDK 17 · SDK 35 · Gradle 8.10.2)
 
 ```bash
 gradle testDebugUnitTest assembleDebug --no-daemon
+# Output: app/build/outputs/apk/debug/app-debug.apk
 ```
 
-调试安装包输出路径：`app/build/outputs/apk/debug/app-debug.apk`。
+## Ecosystem
 
-## License
+| Repository | Role | Docs |
+| --- | --- | --- |
+| [`touched-page/touched-node`](https://github.com/touched-page/touched-node) | Single-user self-hosted Personal Media Library, blog & open-protocol node (Docker + embedded PGlite / PostgreSQL) | [Self-Hosting](https://touched-page.github.io/guide/self-hosting) |
+| [`touched-page/touched-frontend`](https://github.com/touched-page/touched-frontend) | Zero-DB Vercel personal blog & library template + `<touched-work-card>` Web Component | [Frontend & Embeds](https://touched-page.github.io/guide/frontend) |
+| [`touched-page/extension`](https://github.com/touched-page/extension) | Chrome / Edge Manifest V3 1-click capture extension & 12-site starter rule pack | [Extension Guide](https://touched-page.github.io/guide/extension) |
+| [`touched-page/extension-store`](https://github.com/touched-page/extension-store) | Community declarative site-rules registry (`registry.json` + automated security validator) | [Submit Rule PR](https://touched-page.github.io/guide/extension#submit-a-site-rule-pr) |
+| [`touched-page/touched-android`](https://github.com/touched-page/touched-android) | Lightweight Android WebView thin-shell with `ACTION_SEND` share capture & zero-CORS native bridge | [Android Shell](https://touched-page.github.io/guide/android) |
+| [`touched-page/touched-page.github.io`](https://github.com/touched-page/touched-page.github.io) | Official website, manifesto, `touched.json v1` open protocol & bilingual developer docs | [Live Docs](https://touched-page.github.io/) |
 
-[MIT](./LICENSE) © touched.page
+## Contributing & License
+
+Read [CONTRIBUTING.md](./CONTRIBUTING.md) to improve share-text extractors for more apps or test new Android builds. Released under the [MIT License](./LICENSE).
