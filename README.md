@@ -6,7 +6,7 @@
 
 [![Build Android APK](https://github.com/touched-page/touched-android/actions/workflows/android-apk.yml/badge.svg)](https://github.com/touched-page/touched-android/actions/workflows/android-apk.yml) [![Preview APK](https://img.shields.io/badge/APK-v0.1.0--preview.1-059669?logo=android&logoColor=white)](https://github.com/touched-page/touched-android/releases/download/v0.1.0-preview.1/touched-android-v0.1.0-preview.1.apk) [![License: MIT](https://img.shields.io/badge/license-MIT-3B82F6)](./LICENSE) [![Docs](https://img.shields.io/badge/docs-touched--page.github.io-0F172A)](https://touched-page.github.io/guide/android)
 
-English | [简体中文](./README.zh-CN.md) | [Full Documentation](https://touched-page.github.io/guide/android)
+English | [简体中文](./README.zh-CN.md) | [Android Guide](https://touched-page.github.io/guide/android) | [Architecture](https://touched-page.github.io/guide/architecture) | [Open Protocol](https://touched-page.github.io/guide/protocol)
 
 </div>
 
@@ -26,9 +26,9 @@ English | [简体中文](./README.zh-CN.md) | [Full Documentation](https://touch
 
 ## Why a Thin-Shell Instead of a Heavy Native Clone
 
-Reading novels, watching anime, and browsing game catalogs on phones happens inside native apps where desktop browser extensions do not exist. `touched-android` wraps the responsive web experience cleanly while adding the two native capabilities mobile browsers lack:
+Reading novels, watching anime, and browsing catalogs on phones happen inside native apps where desktop browser extensions do not exist. `touched-android` wraps the responsive web experience cleanly while adding the two native hooks mobile browsers lack (see [Architecture & Open-Core](https://touched-page.github.io/guide/architecture)):
 
-1. **System Share Capture (`ShareUrlExtractor.kt`)**: Tap **Share -> touched.page** inside Qidian, Douban, Bilibili, WeRead, Steam, or any mobile browser to strip promotional text, extract the canonical URL, and open `/share` ready to rate and file.
+1. **System Share Capture (`ShareUrlExtractor.kt`)**: Tap **Share -> touched.page** inside Qidian, Douban, Bilibili, WeRead, Steam, or any mobile browser to strip promotional copy, extract the canonical URL, and open `/share` ready to rate and file.
 2. **Zero-CORS On-Device Metadata Bridge (`NativeBridge.kt`, `NativeBridgeUrlGuard.kt`)**: Injects `window.TouchedNative` strictly into your configured node origin. `fetchPageHtml` enforces public-IP DNS/SSRF validation (blocking loopback, RFC1918 private, link-local, CGNAT, ULA, and IPv4-mapped private addresses), max `5` redirects, and a `256 KB` cap—returning only `<title>`, `<meta>`, `<link rel="canonical">`, and JSON-LD.
 3. **First-Class Self-Hosted Node Switching (`ServerSwitcherDialog.kt`)**: Defaults to `https://touched.page`, and switches cleanly to any self-hosted [`touched-node`](https://github.com/touched-page/touched-node) `https://` origin from the account dropdown or offline screen.
 
@@ -69,15 +69,15 @@ gradle testDebugUnitTest assembleDebug --no-daemon
 
 ## Ecosystem
 
-| Repository | Role | Docs |
+| Repository | Role | Docs & Tools |
 | --- | --- | --- |
-| [`touched-page/touched-node`](https://github.com/touched-page/touched-node) | Single-user self-hosted Personal Media Library, blog & open-protocol node (Docker + embedded PGlite / PostgreSQL) | [Self-Hosting](https://touched-page.github.io/guide/self-hosting) |
-| [`touched-page/touched-frontend`](https://github.com/touched-page/touched-frontend) | Zero-DB Vercel personal blog & library template + `<touched-work-card>` Web Component | [Frontend & Embeds](https://touched-page.github.io/guide/frontend) |
-| [`touched-page/extension`](https://github.com/touched-page/extension) | Chrome / Edge Manifest V3 1-click capture extension & 12-site starter rule pack | [Extension Guide](https://touched-page.github.io/guide/extension) |
-| [`touched-page/extension-store`](https://github.com/touched-page/extension-store) | Community declarative site-rules registry (`registry.json` + automated security validator) | [Submit Rule PR](https://touched-page.github.io/guide/extension#submit-a-site-rule-pr) |
-| [`touched-page/touched-android`](https://github.com/touched-page/touched-android) | Lightweight Android WebView thin-shell with `ACTION_SEND` share capture & zero-CORS native bridge | [Android Shell](https://touched-page.github.io/guide/android) |
-| [`touched-page/touched-page.github.io`](https://github.com/touched-page/touched-page.github.io) | Official website, manifesto, `touched.json v1` open protocol & bilingual developer docs | [Live Docs](https://touched-page.github.io/) |
+| [`touched-page/touched-node`](https://github.com/touched-page/touched-node) | Single-user self-hosted Personal Media Library, blog & open-protocol node (Docker + embedded PGlite / PostgreSQL) | [Self-Hosting](https://touched-page.github.io/guide/self-hosting) · [Architecture](https://touched-page.github.io/guide/architecture) |
+| [`touched-page/touched-frontend`](https://github.com/touched-page/touched-frontend) | Zero-DB Vercel personal blog & library template + `<touched-work-card>` Web Component | [Frontend Guide](https://touched-page.github.io/guide/frontend) |
+| [`touched-page/extension`](https://github.com/touched-page/extension) | Chrome / Edge Manifest V3 1-click capture extension & 12-site starter rule pack | [Extension Guide](https://touched-page.github.io/guide/extension) · [Rule Validator](https://touched-page.github.io/guide/extension#interactive-rule-pack-validator) |
+| [`touched-page/extension-store`](https://github.com/touched-page/extension-store) | Community declarative site-rules registry (`registry.json` + automated ReDoS/schema validator) | [Submit Rule PR](https://touched-page.github.io/guide/extension#submit-a-site-rule-pr) |
+| [`touched-page/touched-android`](https://github.com/touched-page/touched-android) | Lightweight Android WebView thin-shell with `ACTION_SEND` share capture & zero-CORS bridge | [Android Shell](https://touched-page.github.io/guide/android) · [Preview APK](https://github.com/touched-page/touched-android/releases/download/v0.1.0-preview.1/touched-android-v0.1.0-preview.1.apk) |
+| [`touched-page/touched-page.github.io`](https://github.com/touched-page/touched-page.github.io) | Official site, manifesto, Open-Core architecture, `touched.json v1` playground & rule validator | [Live Docs](https://touched-page.github.io/) · [Playground](https://touched-page.github.io/guide/protocol#interactive-protocol-playground) |
 
 ## Contributing & License
 
-Read [CONTRIBUTING.md](./CONTRIBUTING.md) to improve share-text extractors for more apps or test new Android builds. Released under the [MIT License](./LICENSE).
+Read [CONTRIBUTING.md](./CONTRIBUTING.md) to expand share-text extractors for more apps or test new Android versions. Released under the [MIT License](./LICENSE).

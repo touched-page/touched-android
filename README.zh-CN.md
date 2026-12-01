@@ -6,7 +6,7 @@
 
 [![Build Android APK](https://github.com/touched-page/touched-android/actions/workflows/android-apk.yml/badge.svg)](https://github.com/touched-page/touched-android/actions/workflows/android-apk.yml) [![Preview APK](https://img.shields.io/badge/APK-v0.1.0--preview.1-059669?logo=android&logoColor=white)](https://github.com/touched-page/touched-android/releases/download/v0.1.0-preview.1/touched-android-v0.1.0-preview.1.apk) [![License: MIT](https://img.shields.io/badge/license-MIT-3B82F6)](./LICENSE) [![Docs](https://img.shields.io/badge/docs-touched--page.github.io-0F172A)](https://touched-page.github.io/guide/android)
 
-[English](./README.md) | 简体中文 | [在线中文文档](https://touched-page.github.io/zh/guide/android)
+[English](./README.md) | 简体中文 | [Android 文档](https://touched-page.github.io/zh/guide/android) | [系统架构](https://touched-page.github.io/zh/guide/architecture) | [开放协议](https://touched-page.github.io/zh/guide/protocol)
 
 </div>
 
@@ -26,7 +26,7 @@
 
 ## 为什么做成薄壳客户端
 
-手机上的追番、看书与逛游戏库都发生在原生 App 里，没有桌面浏览器扩展可用。`touched-android` 直接复用响应式 Web 体验，只补齐手机浏览器缺失的两项关键原生能力：
+手机上的追番、看书与逛游戏库大多发生在原生 App 里，没有桌面浏览器扩展可用。`touched-android` 复用响应式 Web 体验，只补齐手机浏览器缺失的两项关键原生能力（见 [系统架构与开源边界](https://touched-page.github.io/zh/guide/architecture)）：
 
 1. **系统分享直收（`ShareUrlExtractor.kt`）**：在起点读书、豆瓣、Bilibili、微信读书、Steam 或任意浏览器点击 **分享 → touched.page**，自动剥离推广口令并提取标准作品链接，直达 `/share` 几秒完成打分入库。
 2. **端侧零跨域元数据桥接（`NativeBridge.kt`, `NativeBridgeUrlGuard.kt`）**：仅向当前受信任节点同源页面注入 `window.TouchedNative`。`fetchPageHtml` 严格校验公网 IP/DNS（拦截回环、RFC1918 私网、链路本地、CGNAT、ULA 与 IPv4 映射私网地址），最多跟随 `5` 次重定向、体积限制 `256 KB`，仅提取 `<title>`、`<meta>`、`<link rel="canonical">` 与 JSON-LD。
@@ -69,14 +69,14 @@ gradle testDebugUnitTest assembleDebug --no-daemon
 
 ## 开源生态矩阵
 
-| 仓库 | 定位 | 文档 |
+| 仓库 | 定位 | 文档与在线工具 |
 | --- | --- | --- |
-| [`touched-page/touched-node`](https://github.com/touched-page/touched-node) | 单人自建个人媒体库、博客与开放协议节点（Docker + 嵌入式 PGlite / PostgreSQL） | [自建部署](https://touched-page.github.io/zh/guide/self-hosting) |
+| [`touched-page/touched-node`](https://github.com/touched-page/touched-node) | 单人自建个人媒体库、博客与开放协议节点（Docker + 嵌入式 PGlite / PostgreSQL） | [自建部署](https://touched-page.github.io/zh/guide/self-hosting) · [系统架构](https://touched-page.github.io/zh/guide/architecture) |
 | [`touched-page/touched-frontend`](https://github.com/touched-page/touched-frontend) | 零数据库 Vercel 独立前端模板与 `<touched-work-card>` 独立嵌入卡片 | [前端与卡片](https://touched-page.github.io/zh/guide/frontend) |
-| [`touched-page/extension`](https://github.com/touched-page/extension) | Chrome / Edge（Manifest V3）一键收录扩展与 12 站点官方声明式规则包 | [扩展指南](https://touched-page.github.io/zh/guide/extension) |
-| [`touched-page/extension-store`](https://github.com/touched-page/extension-store) | 社区声明式站点规则商店注册表（`registry.json` + 自动化安全校验） | [提交规则 PR](https://touched-page.github.io/zh/guide/extension#%E6%8F%90%E4%BA%A4%E4%BD%A0%E7%9A%84%E7%AB%99%E7%82%B9%E8%A7%84%E5%88%99) |
-| [`touched-page/touched-android`](https://github.com/touched-page/touched-android) | 轻量级 Android WebView 薄壳客户端（系统分享直收 + 端侧零跨域桥接） | [Android 客户端](https://touched-page.github.io/zh/guide/android) |
-| [`touched-page/touched-page.github.io`](https://github.com/touched-page/touched-page.github.io) | 官方网站、产品理念、`touched.json v1` 开放协议与双语开发文档 | [在线中文文档](https://touched-page.github.io/zh/) |
+| [`touched-page/extension`](https://github.com/touched-page/extension) | Chrome / Edge（Manifest V3）一键收录扩展与 12 站点官方声明式规则包 | [扩展指南](https://touched-page.github.io/zh/guide/extension) · [规则校验器](https://touched-page.github.io/zh/guide/extension#%E5%9C%A8%E7%BA%BF%E8%A7%84%E5%88%99%E5%8C%85%E6%A0%A1%E9%AA%8C%E4%B8%8E-url-%E6%B5%8B%E8%AF%95%E5%99%A8) |
+| [`touched-page/extension-store`](https://github.com/touched-page/extension-store) | 社区声明式站点规则商店注册表（`registry.json` + 自动 ReDoS/Schema 校验） | [提交规则 PR](https://touched-page.github.io/zh/guide/extension#%E6%8F%90%E4%BA%A4%E4%BD%A0%E7%9A%84%E7%AB%99%E7%82%B9%E8%A7%84%E5%88%99) |
+| [`touched-page/touched-android`](https://github.com/touched-page/touched-android) | 轻量级 Android WebView 薄壳客户端（系统分享直收 + 端侧零跨域桥接） | [Android 客户端](https://touched-page.github.io/zh/guide/android) · [下载 APK](https://github.com/touched-page/touched-android/releases/download/v0.1.0-preview.1/touched-android-v0.1.0-preview.1.apk) |
+| [`touched-page/touched-page.github.io`](https://github.com/touched-page/touched-page.github.io) | 官方网站、产品理念、系统架构、`touched.json v1` 演练场与规则校验器 | [中文文档](https://touched-page.github.io/zh/) · [协议演练场](https://touched-page.github.io/zh/guide/protocol#%E5%9C%A8%E7%BA%BF%E5%8D%8F%E8%AE%AE%E6%A0%A1%E9%AA%8C%E4%B8%8E%E9%A2%84%E8%A7%88%E6%BC%94%E7%BB%83%E5%9C%BA) |
 
 ## 参与共建与协议
 
