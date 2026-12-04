@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">touched</string>
-    <string name="share_intent_label">Save to touched.page</string>
+    <string name="share_intent_label">Save to touched</string>
     <string name="server_dialog_title">Switch Node URL</string>
     <string name="server_dialog_hint">https://touched.page or self-hosted node URL</string>
     <string name="server_dialog_save">Save</string>

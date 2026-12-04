@@ -29,10 +29,69 @@ jobs:
         with:
           gradle-version: "8.10.2"
 
-      - name: Run Android unit tests and build debug APK
-        run: gradle testDebugUnitTest assembleDebug --no-daemon
+      - name: Run Android unit tests
+        run: gradle testDebugUnitTest --no-daemon
+
+      - name: Build Android APK
+        id: build
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -n "${ANDROID_KEYSTORE_B64:-}" ]; then
+            if [ -z "${ANDROID_KEYSTORE_PASSWORD:-}" ] || [ -z "${ANDROID_KEY_ALIAS:-}" ] || [ -z "${ANDROID_KEY_PASSWORD:-}" ]; then
+              echo "Missing required Android release signing secrets." >&2
+              exit 1
+            fi
+
+            KEYSTORE_FILE="${RUNNER_TEMP}/release.keystore"
+            cleanup() {
+              rm -f "${KEYSTORE_FILE}"
+            }
+            trap cleanup EXIT
+
+            printf "%s" "${ANDROID_KEYSTORE_B64}" | tr -d "[:space:]" | base64 -d > "${KEYSTORE_FILE}"
+            chmod 600 "${KEYSTORE_FILE}"
+            export ANDROID_KEYSTORE_PATH="${KEYSTORE_FILE}"
+
+            gradle assembleRelease --no-daemon
+
+            SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+            APKSIGNER="$(find "${SDK_ROOT}/build-tools" -maxdepth 2 -name apksigner -type f | sort -V | tail -n 1)"
+            if [ -z "${APKSIGNER}" ]; then
+              echo "apksigner not found under ${SDK_ROOT}/build-tools" >&2
+              exit 1
+            fi
+
+            CERT_OUTPUT="$("${APKSIGNER}" verify --print-certs app/build/outputs/apk/release/app-release.apk)"
+            printf "%s\n" "${CERT_OUTPUT}"
+            ACTUAL_SHA1="$(printf "%s\n" "${CERT_OUTPUT}" | sed -n "s/.*SHA-1 digest:[[:space:]]*\([0-9a-fA-F:]*\).*/\1/p" | head -n 1 | tr -d ":" | tr "[:upper:]" "[:lower:]")"
+            EXPECTED_SHA1="c1db6c0e57e1eeefcb31f430f91b567f63387ce8"
+            if [ "${ACTUAL_SHA1}" != "${EXPECTED_SHA1}" ]; then
+              echo "Unexpected release APK certificate SHA-1: ${ACTUAL_SHA1}" >&2
+              exit 1
+            fi
+
+            echo "build_kind=release" >> "${GITHUB_OUTPUT}"
+          else
+            gradle assembleDebug --no-daemon
+            echo "build_kind=debug" >> "${GITHUB_OUTPUT}"
+          fi
+
+      - name: Upload release APK artifact
+        if: steps.build.outputs.build_kind == 'release'
+        uses: actions/upload-artifact@v4
+        with:
+          name: touched-android-release-apk
+          path: app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
 
       - name: Upload debug APK artifact
+        if: steps.build.outputs.build_kind == 'debug'
         uses: actions/upload-artifact@v4
         with:
           name: touched-android-debug-apk

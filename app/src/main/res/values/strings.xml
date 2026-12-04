@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">touched</string>
-    <string name="share_intent_label">收录到 touched.page</string>
+    <string name="share_intent_label">收录到 touched</string>
     <string name="server_dialog_title">切换节点地址</string>
     <string name="server_dialog_hint">https://touched.page 或自建节点地址</string>
     <string name="server_dialog_save">保存</string>

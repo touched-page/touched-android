@@ -15,9 +15,32 @@ android {
         versionName = "0.1.0"
     }
 
+    val envKeystorePath = System.getenv("ANDROID_KEYSTORE_PATH")?.trim().orEmpty()
+    val envKeystorePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")?.trim().orEmpty()
+    val envKeyAlias = System.getenv("ANDROID_KEY_ALIAS")?.trim().orEmpty()
+    val envKeyPassword = System.getenv("ANDROID_KEY_PASSWORD")?.trim().orEmpty()
+    val hasReleaseKeystore =
+        envKeystorePath.isNotEmpty() &&
+            file(envKeystorePath).isFile &&
+            envKeystorePassword.isNotEmpty() &&
+            envKeyAlias.isNotEmpty() &&
+            envKeyPassword.isNotEmpty()
+
+    signingConfigs {
+        if (hasReleaseKeystore) {
+            create("release") {
+                storeFile = file(envKeystorePath)
+                storePassword = envKeystorePassword
+                keyAlias = envKeyAlias
+                keyPassword = envKeyPassword
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
+            signingConfig = signingConfigs.getByName(if (hasReleaseKeystore) "release" else "debug")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
@@ -49,6 +72,9 @@ dependencies {
     implementation("androidx.webkit:webkit:1.12.1")
     implementation("androidx.swiperefreshlayout:swiperefreshlayout:1.1.0")
     implementation("androidx.browser:browser:1.8.0")
+    implementation("androidx.credentials:credentials:1.3.0")
+    implementation("androidx.credentials:credentials-play-services-auth:1.3.0")
+    implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
 
     testImplementation("junit:junit:4.13.2")

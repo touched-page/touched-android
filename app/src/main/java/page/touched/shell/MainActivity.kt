@@ -63,6 +63,9 @@ class MainActivity : AppCompatActivity() {
             },
         )
 
+        if (handleOAuthCallbackIntent(intent)) {
+            return
+        }
         if (handleShareIntent(intent)) {
             return
         }
@@ -76,6 +79,9 @@ class MainActivity : AppCompatActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        if (handleOAuthCallbackIntent(intent)) {
+            return
+        }
         handleShareIntent(intent)
     }
 
@@ -194,6 +200,8 @@ class MainActivity : AppCompatActivity() {
                 applyStatusBarAppearance(isDarkMode)
             },
             onOpenServerSwitcher = { showServerSwitcherDialog() },
+            onSignInWithGoogle = { webClientId -> launchGoogleSignIn(webClientId) },
+            onOpenOAuthCustomTab = { url -> openExternalUri(Uri.parse(url)) },
         )
         webView.addJavascriptInterface(nativeBridge, "__TouchedAndroid")
         refreshDocumentStartScript()
@@ -264,6 +272,19 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun handleOAuthCallbackIntent(incomingIntent: Intent?): Boolean {
+        if (incomingIntent?.action != Intent.ACTION_VIEW) return false
+        val data = incomingIntent.data ?: return false
+        val targetUrl = OAuthNavigationHelper.resolveOAuthCallbackTargetUrl(
+            serverBaseUrl = serverPrefs.getServerBaseUrl(),
+            callbackUriString = data.toString(),
+        ) ?: return false
+
+        errorOverlay.hide()
+        webView.loadUrl(targetUrl)
+        return true
+    }
+
     private fun handleShareIntent(incomingIntent: Intent?): Boolean {
         if (incomingIntent?.action != Intent.ACTION_SEND) return false
         val subject = incomingIntent.getStringExtra(Intent.EXTRA_SUBJECT)
@@ -284,11 +305,28 @@ class MainActivity : AppCompatActivity() {
         return true
     }
 
+    private fun launchGoogleSignIn(webClientId: String) {
+        GoogleCredentialSignInHelper.launch(this, webClientId) { payload ->
+            nativeBridge.dispatchGoogleSignInResult(payload)
+        }
+    }
+
     private fun handleUriNavigation(uri: Uri, isForMainFrame: Boolean): Boolean {
         val scheme = uri.scheme?.lowercase().orEmpty()
         if (scheme == "http" || scheme == "https") {
             val targetOrigin = ServerPrefs.extractOrigin(uri.toString())
             if (targetOrigin != null && targetOrigin.equals(serverPrefs.getServerOrigin(), ignoreCase = true)) {
+                if (isForMainFrame) {
+                    val oauthCustomTabUrl = OAuthNavigationHelper.resolveMainFrameOAuthCustomTabUrl(
+                        rawUrl = uri.toString(),
+                        serverBaseUrl = serverPrefs.getServerBaseUrl(),
+                        allowHttpDebug = BuildConfig.DEBUG,
+                    )
+                    if (oauthCustomTabUrl != null) {
+                        openExternalUri(Uri.parse(oauthCustomTabUrl))
+                        return true
+                    }
+                }
                 return false
             }
 
@@ -305,6 +343,18 @@ class MainActivity : AppCompatActivity() {
             return true
         }
 
+        if (isForMainFrame && scheme == "touched" && uri.host.equals("oauth-callback", ignoreCase = true)) {
+            val callbackTarget = OAuthNavigationHelper.resolveOAuthCallbackTargetUrl(
+                serverBaseUrl = serverPrefs.getServerBaseUrl(),
+                callbackUriString = uri.toString(),
+            )
+            if (callbackTarget != null) {
+                errorOverlay.hide()
+                webView.loadUrl(callbackTarget)
+                return true
+            }
+        }
+
         if (isForMainFrame && (scheme == "mailto" || scheme == "tel")) {
             try {
                 startActivity(Intent(Intent.ACTION_VIEW, uri))
@@ -316,9 +366,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun isOAuthHost(host: String): Boolean {
-        return host == "github.com" ||
-            host.endsWith(".github.com") ||
-            host == "connect.linux.do"
+        return OAuthNavigationHelper.isOAuthHost(host)
     }
 
     private fun openExternalUri(uri: Uri) {

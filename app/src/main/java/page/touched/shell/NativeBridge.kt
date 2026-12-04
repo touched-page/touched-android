@@ -29,6 +29,8 @@ class NativeBridge(
     private val serverPrefs: ServerPrefs,
     private val onThemeChanged: (String) -> Unit,
     private val onOpenServerSwitcher: () -> Unit,
+    private val onSignInWithGoogle: (String) -> Unit,
+    private val onOpenOAuthCustomTab: (String) -> Unit,
 ) {
 
     private val webViewRef = WeakReference(webView)
@@ -134,6 +136,67 @@ class NativeBridge(
                 return@post
             }
             onOpenServerSwitcher()
+        }
+    }
+
+    @JavascriptInterface
+    fun signInWithGoogle(webClientId: String?) {
+        if (isShutdown.get()) return
+        val view = webViewRef.get() ?: return
+        view.post {
+            if (isShutdown.get()) return@post
+            if (!isTrustedOrigin(view.url)) {
+                Log.w(TAG, "Blocked signInWithGoogle from untrusted origin")
+                return@post
+            }
+            val cleanClientId = webClientId?.trim().orEmpty()
+            if (cleanClientId.isEmpty() || cleanClientId.length > 512) {
+                Log.w(TAG, "Rejected invalid Google webClientId")
+                dispatchGoogleSignInResult(
+                    OAuthNavigationHelper.buildGoogleSignInErrorJson(
+                        cancelled = false,
+                        fallback = true,
+                        reason = "invalid_client_id",
+                    ),
+                )
+                return@post
+            }
+            onSignInWithGoogle(cleanClientId)
+        }
+    }
+
+    @JavascriptInterface
+    fun openOAuthCustomTab(rawUrl: String?) {
+        if (isShutdown.get()) return
+        val view = webViewRef.get() ?: return
+        view.post {
+            if (isShutdown.get()) return@post
+            if (!isTrustedOrigin(view.url)) {
+                Log.w(TAG, "Blocked openOAuthCustomTab from untrusted origin")
+                return@post
+            }
+            val validated = OAuthNavigationHelper.validateOAuthCustomTabUrl(
+                rawUrl = rawUrl,
+                serverBaseUrl = serverPrefs.getServerBaseUrl(),
+                allowHttpDebug = BuildConfig.DEBUG,
+            )
+            if (validated == null) {
+                Log.w(TAG, "Blocked invalid openOAuthCustomTab URL")
+                return@post
+            }
+            onOpenOAuthCustomTab(validated)
+        }
+    }
+
+    fun dispatchGoogleSignInResult(jsonPayload: String) {
+        if (isShutdown.get()) return
+        val view = webViewRef.get() ?: return
+        val script =
+            "window.__touchedAndroidGoogleResult && window.__touchedAndroidGoogleResult(${JSONObject.quote(jsonPayload)});"
+        view.post {
+            if (!isShutdown.get() && isTrustedOrigin(view.url)) {
+                view.evaluateJavascript(script, null)
+            }
         }
     }
 
@@ -380,6 +443,20 @@ class NativeBridge(
                   if (window.__TouchedAndroid && typeof window.__TouchedAndroid.openServerSwitcher === 'function') {
                     window.__TouchedAndroid.openServerSwitcher();
                   }
+                },
+                signInWithGoogle: function(webClientId) {
+                  if (window.__TouchedAndroid && typeof window.__TouchedAndroid.signInWithGoogle === 'function') {
+                    window.__TouchedAndroid.signInWithGoogle(String(webClientId || ''));
+                    return true;
+                  }
+                  return false;
+                },
+                openOAuthCustomTab: function(rawUrl) {
+                  if (window.__TouchedAndroid && typeof window.__TouchedAndroid.openOAuthCustomTab === 'function') {
+                    window.__TouchedAndroid.openOAuthCustomTab(String(rawUrl || ''));
+                    return true;
+                  }
+                  return false;
                 }
               };
             })();

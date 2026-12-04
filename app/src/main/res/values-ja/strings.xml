@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">touched</string>
-    <string name="share_intent_label">touched.page に記録</string>
+    <string name="share_intent_label">touched に記録</string>
     <string name="server_dialog_title">ノード URL を切り替え</string>
     <string name="server_dialog_hint">https://touched.page またはセルフホスト URL</string>
     <string name="server_dialog_save">保存</string>

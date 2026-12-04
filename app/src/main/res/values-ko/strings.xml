@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">touched</string>
-    <string name="share_intent_label">touched.page에 기록</string>
+    <string name="share_intent_label">touched에 기록</string>
     <string name="server_dialog_title">노드 주소 전환</string>
     <string name="server_dialog_hint">https://touched.page 또는 셀프 호스트 주소</string>
     <string name="server_dialog_save">저장</string>
