@@ -1,12 +1,15 @@
 package page.touched.shell
 
 import android.content.ActivityNotFoundException
+import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.drawable.ColorDrawable
 import android.net.Uri
 import android.os.Bundle
 import android.util.Log
+import android.view.MotionEvent
+import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.webkit.CookieManager
 import android.webkit.WebChromeClient
@@ -27,6 +30,7 @@ import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import androidx.webkit.ScriptHandler
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
+import kotlin.math.abs
 
 class MainActivity : AppCompatActivity() {
 
@@ -130,7 +134,7 @@ class MainActivity : AppCompatActivity() {
             )
         }
 
-        swipeRefresh = SwipeRefreshLayout(this).apply {
+        swipeRefresh = HorizontalPassSwipeRefreshLayout(this).apply {
             layoutParams = FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.MATCH_PARENT,
@@ -408,6 +412,36 @@ class MainActivity : AppCompatActivity() {
 
     private fun isSystemNightMode(config: Configuration): Boolean {
         return (config.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+    }
+
+    private class HorizontalPassSwipeRefreshLayout(context: Context) : SwipeRefreshLayout(context) {
+        private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
+        private var downX = 0f
+        private var downY = 0f
+        private var declined = false
+
+        override fun onInterceptTouchEvent(event: MotionEvent): Boolean {
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    downX = event.x
+                    downY = event.y
+                    declined = false
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    if (declined) return false
+                    val dx = abs(event.x - downX)
+                    val dy = abs(event.y - downY)
+                    if (dx > touchSlop && dx > dy) {
+                        declined = true
+                        return false
+                    }
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    declined = false
+                }
+            }
+            return super.onInterceptTouchEvent(event)
+        }
     }
 
     companion object {
